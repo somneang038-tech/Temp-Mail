@@ -3,37 +3,321 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Temp Mail 2026</title>
+    <title>Temp Mail - Made by Neang</title>
     <style>
-        :root { --accent: #00d2ff; --bg: #0f172a; --card: #1e293b; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: white; display: flex; justify-content: center; padding: 20px; }
-        .container { width: 100%; max-width: 500px; background: var(--card); padding: 30px; border-radius: 20px; box-shadow: 0 10px 50px rgba(0,0,0,0.3); }
-        .status-bar { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 10px; }
-        .mail-area { background: #334155; padding: 15px; border-radius: 12px; display: flex; align-items: center; margin-bottom: 20px; border: 1px solid #475569; }
-        input { background: transparent; border: none; color: white; flex: 1; font-size: 1.1rem; font-weight: 600; outline: none; }
-        button { background: var(--accent); color: #000; border: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; }
-        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,210,255,0.4); }
-        .inbox { margin-top: 30px; border-top: 1px solid #475569; padding-top: 20px; }
-        .msg { background: #334155; padding: 15px; border-radius: 10px; margin-bottom: 10px; cursor: pointer; border-left: 4px solid var(--accent); }
-        .msg:hover { background: #475569; }
-        .msg-sub { font-weight: bold; display: block; }
-        .msg-from { font-size: 0.8rem; color: #94a3b8; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: transparent;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .tempmail-card {
+            background: #ffffff;
+            border: 1px solid #e1e4e8;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 480px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .header h2 {
+            font-size: 18px;
+            color: #1a1a1a;
+        }
+
+        .author-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: #007bff;
+            background: #eef6ff;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .email-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #f9f9f9;
+            color: #333;
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-copy { background-color: #007bff; color: white; }
+        .btn-copy:hover { background-color: #0056b3; }
+
+        .btn-refresh { background-color: #28a745; color: white; }
+        .btn-refresh:hover { background-color: #1e7e34; }
+
+        .inbox-container {
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            background: #fafafa;
+            overflow: hidden;
+        }
+
+        .inbox-header {
+            padding: 10px 12px;
+            background: #f1f3f5;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6c757d;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .email-list {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .email-item {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            background: #fff;
+            transition: background 0.1s;
+        }
+
+        .email-item:hover { background: #f8f9fa; }
+
+        .email-item .sender {
+            font-size: 13px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .email-item .subject {
+            font-size: 12px;
+            color: #6c757d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .empty-inbox {
+            padding: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            z-index: 1000;
+        }
+
+        .modal-body {
+            background: #fff;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .close-btn {
+            background: #dc3545;
+            color: #fff;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #aaa;
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div id="status" class="status-bar">System Ready</div>
-    <h2>Temp Mail by Neang</h2>
-    
-    <div class="mail-area">
-        <input type="text" id="address" readonly value="Creating account...">
-        <span style="cursor:pointer" onclick="copyMail()">គប់២</span>
+    <div class="tempmail-card">
+        <div class="header">
+            <h2>Temp Mail</h2>
+            <span class="author-tag">Made by Neang</span>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="tempEmail" class="email-input" value="Loading..." readonly>
+            <button class="btn btn-copy" onclick="copyEmail()">Copy</button>
+            <button class="btn btn-refresh" onclick="createNewEmail()">New</button>
+        </div>
+
+        <div class="inbox-container">
+            <div class="inbox-header">
+                <span>INBOX</span>
+                <span id="status">Connecting...</span>
+            </div>
+            <ul class="email-list" id="emailList">
+                <li class="empty-inbox">Waiting for incoming emails...</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            Widget Integration • Made by Neang
+        </div>
     </div>
 
-    <button onclick="startFresh()">Get New Identity</button>
+    <!-- Modal Reader -->
+    <div class="modal" id="emailModal">
+        <div class="modal-body">
+            <div class="modal-header">
+                <strong id="modalSubject">Subject</strong>
+                <button class="close-btn" onclick="closeModal()">✕</button>
+            </div>
+            <p style="font-size:12px; color:#555;"><strong>From:</strong> <span id="modalFrom"></span></p>
+            <hr style="margin:10px 0; border:none; border-top:1px solid #eee;">
+            <div id="modalContent" style="font-size:13px; line-height:1.4;"></div>
+        </div>
+    </div>
 
-    <div class="inbox">
+    <script>
+        const API_BASE = 'https://api.guerrillamail.com/ajax.php';
+        let sid = '';
+
+        async function createNewEmail() {
+            document.getElementById('tempEmail').value = 'Generating...';
+            document.getElementById('status').innerText = 'Connecting...';
+
+            try {
+                const res = await fetch(`${API_BASE}?f=get_email_address`);
+                const data = await res.json();
+
+                sid = data.sid_token;
+                document.getElementById('tempEmail').value = data.email_addr;
+                document.getElementById('status').innerText = 'Active';
+
+                fetchInbox();
+            } catch (err) {
+                document.getElementById('status').innerText = 'Connection Error';
+            }
+        }
+
+        async function fetchInbox() {
+            if (!sid) return;
+
+            try {
+                const res = await fetch(`${API_BASE}?f=check_email&sid_token=${sid}&seq=0`);
+                const data = await res.json();
+                const messages = data.list || [];
+
+                const emailList = document.getElementById('emailList');
+
+                if (messages.length === 0) {
+                    emailList.innerHTML = `<li class="empty-inbox">Waiting for incoming emails...</li>`;
+                    return;
+                }
+
+                emailList.innerHTML = '';
+                messages.forEach(msg => {
+                    const item = document.createElement('li');
+                    item.className = 'email-item';
+                    item.onclick = () => readEmail(msg.mail_id);
+                    item.innerHTML = `
+                        <div class="sender">${msg.mail_from}</div>
+                        <div class="subject">${msg.mail_subject || '(No Subject)'}</div>
+                    `;
+                    emailList.appendChild(item);
+                });
+            } catch (err) {
+                console.error('Error checking inbox:', err);
+            }
+        }
+
+        async function readEmail(mailId) {
+            try {
+                const res = await fetch(`${API_BASE}?f=fetch_email&sid_token=${sid}&email_id=${mailId}`);
+                const data = await res.json();
+
+                document.getElementById('modalSubject').innerText = data.mail_subject || '(No Subject)';
+                document.getElementById('modalFrom').innerText = data.mail_from;
+                document.getElementById('modalContent').innerHTML = data.mail_body;
+                document.getElementById('emailModal').style.display = 'flex';
+            } catch (err) {
+                alert('Could not open message.');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('emailModal').style.display = 'none';
+        }
+
+        function copyEmail() {
+            const input = document.getElementById('tempEmail');
+            if (input.value && input.value.includes('@')) {
+                navigator.clipboard.writeText(input.value);
+                alert('Copied email to clipboard!');
+            }
+        }
+
+        window.onload = () => {
+            createNewEmail();
+            setInterval(fetchInbox, 8000);
+        };
+    </script>
+
+</body>
+</html>
         <div id="msgList">Waiting for incoming codes...</div>
     </div>
 </div>
