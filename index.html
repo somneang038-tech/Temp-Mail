@@ -1,407 +1,418 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Temp Mail - Made by Neang</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxFlow — Text-to-Speech Studio</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & Noto Sans Khmer for clean typography and script support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-        body {
-            background-color: transparent;
-            color: #333;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 10px;
-        }
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Khmer', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              light: '#f8fafc',
+              card: '#ffffff',
+              dark: '#090d16',
+              cardDark: '#111827',
+            },
+          },
+        },
+      },
+    };
+  </script>
 
-        .tempmail-card {
-            background: #ffffff;
-            border: 1px solid #e1e4e8;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-            width: 100%;
-            max-width: 480px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+  <style>
+    /* Custom scrollbar and subtle visual enhancements */
+    body {
+      font-family: 'Inter', 'Noto Sans Khmer', system-ui, -apple-system, sans-serif;
+    }
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #f0f0f0;
-            padding-bottom: 10px;
-        }
+    /* Waveform animation bars */
+    @keyframes wavePulse {
+      0%, 100% {
+        transform: scaleY(0.25);
+        opacity: 0.55;
+      }
+      50% {
+        transform: scaleY(1);
+        opacity: 1;
+      }
+    }
 
-        .header h2 {
-            font-size: 18px;
-            color: #1a1a1a;
-        }
+    .wave-bar {
+      transform-origin: center;
+      transform: scaleY(0.25);
+      transition: background-color 0.25s ease, opacity 0.25s ease;
+    }
 
-        .author-tag {
-            font-size: 12px;
-            font-weight: 600;
-            color: #007bff;
-            background: #eef6ff;
-            padding: 4px 8px;
-            border-radius: 20px;
-        }
+    .is-speaking .wave-bar {
+      animation: wavePulse 1.05s ease-in-out infinite;
+    }
 
-        .input-group {
-            display: flex;
-            gap: 8px;
-        }
+    .is-paused .wave-bar {
+      animation: none;
+      transform: scaleY(0.42);
+      opacity: 0.65;
+    }
 
-        .email-input {
-            flex: 1;
-            padding: 10px 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 14px;
-            background-color: #f9f9f9;
-            color: #333;
-            outline: none;
-        }
+    /* Custom range input styling for crisp cross-browser sliders */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
 
-        .btn {
-            padding: 10px 14px;
-            border: none;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
 
-        .btn-copy { background-color: #007bff; color: white; }
-        .btn-copy:hover { background-color: #0056b3; }
+    .dark input[type="range"].studio-slider::-webkit-slider-thumb {
+      background: #6366f1;
+      border-color: #111827;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.55);
+    }
 
-        .btn-refresh { background-color: #28a745; color: white; }
-        .btn-refresh:hover { background-color: #1e7e34; }
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
 
-        .inbox-container {
-            border: 1px solid #f0f0f0;
-            border-radius: 8px;
-            background: #fafafa;
-            overflow: hidden;
-        }
-
-        .inbox-header {
-            padding: 10px 12px;
-            background: #f1f3f5;
-            font-size: 12px;
-            font-weight: 600;
-            color: #6c757d;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .email-list {
-            list-style: none;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-
-        .email-item {
-            padding: 10px 12px;
-            border-bottom: 1px solid #eee;
-            cursor: pointer;
-            background: #fff;
-            transition: background 0.1s;
-        }
-
-        .email-item:hover { background: #f8f9fa; }
-
-        .email-item .sender {
-            font-size: 13px;
-            font-weight: 600;
-            color: #212529;
-        }
-
-        .email-item .subject {
-            font-size: 12px;
-            color: #6c757d;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .empty-inbox {
-            padding: 20px;
-            text-align: center;
-            font-size: 13px;
-            color: #888;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5);
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
-            z-index: 1000;
-        }
-
-        .modal-body {
-            background: #fff;
-            border-radius: 8px;
-            width: 100%;
-            max-width: 450px;
-            padding: 20px;
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
-            margin-bottom: 10px;
-        }
-
-        .close-btn {
-            background: #dc3545;
-            color: #fff;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .footer {
-            text-align: center;
-            font-size: 11px;
-            color: #aaa;
-        }
-    </style>
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
 
-    <div class="tempmail-card">
-        <div class="header">
-            <h2>Temp Mail</h2>
-            <span class="author-tag">Made by Neang</span>
+  <!-- Top Navigation & Theme Header -->
+  <header class="border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Brand Icon -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">VoxFlow Studio</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">Web Speech Synthesis Reader</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Live Status Pill -->
+        <div id="headerStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="statusLabel">Ready</span>
         </div>
 
-        <div class="input-group">
-            <input type="text" id="tempEmail" class="email-input" value="Loading..." readonly>
-            <button class="btn btn-copy" onclick="copyEmail()">Copy</button>
-            <button class="btn btn-refresh" onclick="createNewEmail()">New</button>
+        <!-- Theme Toggle Button -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle color theme"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/70 dark:border-slate-700/70"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Application Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Unsupported Browser Banner (Hidden unless speechSynthesis is absent) -->
+    <div id="unsupportedBanner" class="hidden mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-200 flex items-start gap-3">
+      <svg class="w-5 h-5 mt-0.5 shrink-0 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+      </svg>
+      <div class="text-sm">
+        <p class="font-semibold">Web Speech API Not Supported</p>
+        <p class="mt-0.5 opacity-90">Your current browser does not support <code class="font-mono">window.speechSynthesis</code>. Please try a modern browser such as Chrome, Edge, Safari, or Firefox.</p>
+      </div>
+    </div>
+
+    <!-- Language / Voice Compatibility Alert Banner (Dynamic) -->
+    <div id="compatibilityAlert" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 flex items-start justify-between gap-3">
+      <div class="flex items-start gap-3 text-sm">
+        <svg class="w-5 h-5 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <p id="compatibilityTitle" class="font-semibold">Voice Compatibility Notice</p>
+          <p id="compatibilityMessage" class="mt-0.5 text-amber-800 dark:text-amber-300/90"></p>
+        </div>
+      </div>
+      <button id="dismissAlertBtn" type="button" aria-label="Dismiss notice" class="p-1 rounded-lg hover:bg-amber-200/60 dark:hover:bg-amber-800/50 text-amber-700 dark:text-amber-300 transition-colors shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Primary Two-Column Studio Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Text Editor, Presets & Waveform Monitor (7 cols on lg) -->
+      <section class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- Sample Text Presets Bar -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Sample Presets
+            </span>
+            <span class="text-xs text-slate-400 dark:text-slate-500">
+              Click to load &amp; match language
+            </span>
+          </div>
+          <div id="presetsContainer" class="flex flex-wrap gap-2">
+            <!-- Preset buttons populated via JavaScript -->
+          </div>
         </div>
 
-        <div class="inbox-container">
-            <div class="inbox-header">
-                <span>INBOX</span>
-                <span id="status">Connecting...</span>
+        <!-- Large Text Input Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <label for="textInput" class="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <span>Script &amp; Text Input</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                id="pasteSampleBtn"
+                type="button"
+                class="text-xs font-medium px-2.5 py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
+              >
+                Randomize
+              </button>
+              <button
+                id="clearTextBtn"
+                type="button"
+                class="text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                Clear
+              </button>
             </div>
-            <ul class="email-list" id="emailList">
-                <li class="empty-inbox">Waiting for incoming emails...</li>
-            </ul>
-        </div>
+          </div>
 
-        <div class="footer">
-            Widget Integration • Made by Neang
-        </div>
-    </div>
+          <textarea
+            id="textInput"
+            rows="9"
+            placeholder="Type or paste text here to convert into speech (English, Khmer, Japanese, Spanish, French, and more)..."
+            class="w-full p-4 sm:p-5 bg-transparent text-base leading-relaxed text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none resize-y min-h-[210px]"
+          ></textarea>
 
-    <!-- Modal Reader -->
-    <div class="modal" id="emailModal">
-        <div class="modal-body">
-            <div class="modal-header">
-                <strong id="modalSubject">Subject</strong>
-                <button class="close-btn" onclick="closeModal()">✕</button>
+          <!-- Word & Character Counter Footer -->
+          <div class="px-4 sm:px-5 py-3 bg-slate-50/80 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-4">
+              <span><strong id="wordCount" class="font-semibold text-slate-700 dark:text-slate-200">0</strong> words</span>
+              <span><strong id="charCount" class="font-semibold text-slate-700 dark:text-slate-200">0</strong> characters</span>
             </div>
-            <p style="font-size:12px; color:#555;"><strong>From:</strong> <span id="modalFrom"></span></p>
-            <hr style="margin:10px 0; border:none; border-top:1px solid #eee;">
-            <div id="modalContent" style="font-size:13px; line-height:1.4;"></div>
+            <div id="detectedScriptHint" class="text-slate-400 dark:text-slate-500">
+              Script: Auto
+            </div>
+          </div>
         </div>
-    </div>
 
-    <script>
-        const API_BASE = 'https://api.guerrillamail.com/ajax.php';
-        let sid = '';
+        <!-- Visual Speaking Indicator & Waveform Card -->
+        <div id="waveformCard" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="speakerPulseRing" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p id="waveformTitle" class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">Idle — Ready to Speak</p>
+                <p id="waveformSubtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">Press Speak to begin live synthesis</p>
+              </div>
+            </div>
+            <span id="activeVoiceBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 max-w-[200px] truncate">
+              Default Voice
+            </span>
+          </div>
 
-        async function createNewEmail() {
-            document.getElementById('tempEmail').value = 'Generating...';
-            document.getElementById('status').innerText = 'Connecting...';
+          <!-- Animated Waveform Bars -->
+          <div id="waveformBars" class="h-14 px-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1 sm:gap-1.5 overflow-hidden" aria-hidden="true">
+            <!-- 36 bars injected via JavaScript for crisp animation -->
+          </div>
+        </div>
+      </section>
 
-            try {
-                const res = await fetch(`${API_BASE}?f=get_email_address`);
-                const data = await res.json();
+      <!-- Right Column: Voice Selector, Sliders & Playback Controls (5 cols on lg) -->
+      <aside class="lg:col-span-5 flex flex-col gap-5">
 
-                sid = data.sid_token;
-                document.getElementById('tempEmail').value = data.email_addr;
-                document.getElementById('status').innerText = 'Active';
+        <!-- Voice Selection & Parameter Sliders Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-6">
 
-                fetchInbox();
-            } catch (err) {
-                document.getElementById('status').innerText = 'Connection Error';
-            }
-        }
+          <!-- Voice Selector -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <label for="voiceSelect" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                System Voice
+              </label>
+              <button
+                id="refreshVoicesBtn"
+                type="button"
+                title="Reload available system voices"
+                class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Refresh (<span id="voiceCount">0</span>)</span>
+              </button>
+            </div>
 
-        async function fetchInbox() {
-            if (!sid) return;
+            <div class="relative">
+              <select
+                id="voiceSelect"
+                class="w-full appearance-none rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/80 px-3.5 py-3 pr-10 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-colors"
+              >
+                <option value="">Loading system voices...</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+            <p id="voiceLoadingHint" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              Detecting voices installed in your browser &amp; OS...
+            </p>
+          </div>
 
-            try {
-                const res = await fetch(`${API_BASE}?f=check_email&sid_token=${sid}&seq=0`);
-                const data = await res.json();
-                const messages = data.list || [];
+          <hr class="border-slate-100 dark:border-slate-800" />
 
-                const emailList = document.getElementById('emailList');
+          <!-- Rate (Speed) Slider -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="rateSlider" class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                Speaking Rate (Speed)
+              </label>
+              <span id="rateValue" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 tabular-nums">
+                1.00x
+              </span>
+            </div>
+            <input
+              id="rateSlider"
+              type="range"
+              min="0.5"
+              max="2.0"
+              step="0.05"
+              value="1.0"
+              class="studio-slider"
+            />
+            <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">
+              <span>0.5x (Slower)</span>
+              <span>1.0x (Normal)</span>
+              <span>2.0x (Faster)</span>
+            </div>
+          </div>
 
-                if (messages.length === 0) {
-                    emailList.innerHTML = `<li class="empty-inbox">Waiting for incoming emails...</li>`;
-                    return;
-                }
+          <!-- Pitch Slider -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="pitchSlider" class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                Voice Pitch
+              </label>
+              <span id="pitchValue" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 tabular-nums">
+                1.00
+              </span>
+            </div>
+            <input
+              id="pitchSlider"
+              type="range"
+              min="0.5"
+              max="2.0"
+              step="0.05"
+              value="1.0"
+              class="studio-slider"
+            />
+            <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">
+              <span>0.5 (Deep)</span>
+              <span>1.0 (Natural)</span>
+              <span>2.0 (High)</span>
+            </div>
+          </div>
 
-                emailList.innerHTML = '';
-                messages.forEach(msg => {
-                    const item = document.createElement('li');
-                    item.className = 'email-item';
-                    item.onclick = () => readEmail(msg.mail_id);
-                    item.innerHTML = `
-                        <div class="sender">${msg.mail_from}</div>
-                        <div class="subject">${msg.mail_subject || '(No Subject)'}</div>
-                    `;
-                    emailList.appendChild(item);
-                });
-            } catch (err) {
-                console.error('Error checking inbox:', err);
-            }
-        }
+          <!-- Volume Slider -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="volumeSlider" class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                Volume
+              </label>
+              <span id="volumeValue" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 tabular-nums">
+                100%
+              </span>
+            </div>
+            <input
+              id="volumeSlider"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="1"
+              class="studio-slider"
+            />
+            <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">
+              <span>Mute (0%)</span>
+              <span>50%</span>
+              <span>Max (100%)</span>
+            </div>
+          </div>
 
-        async function readEmail(mailId) {
-            try {
-                const res = await fetch(`${API_BASE}?f=fetch_email&sid_token=${sid}&email_id=${mailId}`);
-                const data = await res.json();
+          <div class="flex justify-end">
+            <button
+              id="resetSlidersBtn"
+              type="button"
+              class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
+            >
+              Reset rate, pitch &amp; volume to default
+            </button>
+          </div>
+        </div>
 
-                document.getElementById('modalSubject').innerText = data.mail_subject || '(No Subject)';
-                document.getElementById('modalFrom').innerText = data.mail_from;
-                document.getElementById('modalContent').innerHTML = data.mail_body;
-                document.getElementById('emailModal').style.display = 'flex';
-            } catch (err) {
-                alert('Could not open message.');
-            }
-        }
-
-        function closeModal() {
-            document.getElementById('emailModal').style.display = 'none';
-        }
-
-        function copyEmail() {
-            const input = document.getElementById('tempEmail');
-            if (input.value && input.value.includes('@')) {
-                navigator.clipboard.writeText(input.value);
-                alert('Copied email to clipboard!');
-            }
-        }
-
-        window.onload = () => {
-            createNewEmail();
-            setInterval(fetchInbox, 8000);
-        };
-    </script>
-
-</body>
-</html>
-        <div id="msgList">Waiting for incoming codes...</div>
-    </div>
-</div>
-
-<script>
-    let token = "";
-    const API = "https://api.mail.tm";
-
-    async function startFresh() {
-        document.getElementById('status').innerText = "កំពុងដំឡើង..";
-        document.getElementById('msgList').innerHTML = "កំពុងដំណើរការមួយទៀត..";
-        
-        try {
-            // 1. Get Domain
-            const domains = await fetch(`${API}/domains`).then(r => r.json());
-            const domain = domains["hydra:member"][0].domain;
-
-            // 2. Create Account
-            const email = `${Math.random().toString(36).substring(2, 12)}@${domain}`;
-            const password = "Neang123";
-            
-            await fetch(`${API}/accounts`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({address: email, password: password})
-            });
-
-            // 3. Get Token
-            const auth = await fetch(`${API}/token`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({address: email, password: password})
-            }).then(r => r.json());
-
-            token = auth.token;
-            document.getElementById('address').value = email;
-            document.getElementById('status').innerText = "កំពុងដំណើរការហើយ..";
-            document.getElementById('msgList').innerHTML = "មិនមានកូដផ្ញើមកទេ..";
-            
-            // Start listening
-            pollInbox();
-        } catch (e) {
-            document.getElementById('status').innerText = "Error: Site Blocked API";
-        }
-    }
-
-    async function pollInbox() {
-        if (!token) return;
-        try {
-            const res = await fetch(`${API}/messages`, {
-                headers: {'Authorization': `Bearer ${token}`}
-            }).then(r => r.json());
-
-            const msgs = res["hydra:member"];
-            if (msgs.length > 0) {
-                const list = document.getElementById('msgList');
-                list.innerHTML = "";
-                msgs.forEach(m => {
-                    const div = document.createElement('div');
-                    div.className = 'msg';
-                    div.innerHTML = `<span class="msg-sub">${m.subject}</span><span class="msg-from">${m.intro}</span>`;
-                    div.onclick = () => viewMessage(m.id);
-                    list.appendChild(div);
-                });
-            }
-        } catch (e) {}
-        setTimeout(pollInbox, 5000);
-    }
-
-    async function viewMessage(id) {
-        const res = await fetch(`${API}/messages/${id}`, {
-            headers: {'Authorization': `Bearer ${token}`}
-        }).then(r => r.json());
-        alert(`CODE / MESSAGE:\n\n${res.text}`);
-    }
-
-    function copyMail() {
-        const copyText = document.getElementById("address");
-        copyText.select();
-        navigator.clipboard.writeText(copyText.value);
-        document.getElementById('status').innerText = "Copied to Clipboard!";
-    }
-
-    startFresh();
-</script>
-</body>
-</html>
+        <!-- Playback Controls Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 bor
