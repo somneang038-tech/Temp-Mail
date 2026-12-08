@@ -1,418 +1,338 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoxFlow — Text-to-Speech Studio</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Inter & Noto Sans Khmer for clean typography and script support -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Metro Dash 3D — Endless Rail Runner & Online Leaderboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Fredoka & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans Khmer', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            surface: {
-              light: '#f8fafc',
-              card: '#ffffff',
-              dark: '#090d16',
-              cardDark: '#111827',
-            },
-          },
-        },
-      },
-    };
-  </script>
-
-  <style>
-    /* Custom scrollbar and subtle visual enhancements */
-    body {
-      font-family: 'Inter', 'Noto Sans Khmer', system-ui, -apple-system, sans-serif;
-    }
-
-    /* Waveform animation bars */
-    @keyframes wavePulse {
-      0%, 100% {
-        transform: scaleY(0.25);
-        opacity: 0.55;
-      }
-      50% {
-        transform: scaleY(1);
-        opacity: 1;
-      }
-    }
-
-    .wave-bar {
-      transform-origin: center;
-      transform: scaleY(0.25);
-      transition: background-color 0.25s ease, opacity 0.25s ease;
-    }
-
-    .is-speaking .wave-bar {
-      animation: wavePulse 1.05s ease-in-out infinite;
-    }
-
-    .is-paused .wave-bar {
-      animation: none;
-      transform: scaleY(0.42);
-      opacity: 0.65;
-    }
-
-    /* Custom range input styling for crisp cross-browser sliders */
-    input[type="range"].studio-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 9999px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"].studio-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 9999px;
-      background: #4f46e5;
-      border: 3px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
-      cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-
-    .dark input[type="range"].studio-slider::-webkit-slider-thumb {
-      background: #6366f1;
-      border-color: #111827;
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.55);
-    }
-
-    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
-    }
-
-    input[type="range"].studio-slider::-moz-range-thumb {
-      width: 20px;
-      height: 20px;
-      border-radius: 9999px;
-      background: #4f46e5;
-      border: 3px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
-      cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-  </style>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+        }
+        .arcade-font {
+            font-family: 'Fredoka', sans-serif;
+            letter-spacing: 0.03em;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .hud-pill {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .btn-arcade {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(180deg, #ffbe0b 0%, #fb5607 100%);
+            border: 3px solid #ffffff;
+            box-shadow: 0 6px 0 #9a3412, 0 12px 24px rgba(0, 0, 0, 0.45);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+        .btn-arcade:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #9a3412, 0 16px 28px rgba(0, 0, 0, 0.5);
+        }
+        .btn-arcade:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #9a3412, 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        .btn-blue {
+            background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
+            box-shadow: 0 6px 0 #1e3a8a, 0 12px 24px rgba(0, 0, 0, 0.45);
+        }
+        .btn-blue:hover {
+            box-shadow: 0 8px 0 #1e3a8a, 0 16px 28px rgba(0, 0, 0, 0.5);
+        }
+        .btn-blue:active {
+            box-shadow: 0 2px 0 #1e3a8a, 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        .btn-purple {
+            background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+            box-shadow: 0 6px 0 #4c1d95, 0 12px 24px rgba(0, 0, 0, 0.45);
+        }
+        .btn-purple:hover {
+            box-shadow: 0 8px 0 #4c1d95, 0 16px 28px rgba(0, 0, 0, 0.5);
+        }
+        .btn-purple:active {
+            box-shadow: 0 2px 0 #4c1d95, 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        .title-text {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(180deg, #fff3b0 0%, #ffbe0b 45%, #fb5607 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 5px 0 #7c2d12) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
+        }
+        .powerup-bar-bg {
+            width: 86px;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .scrollable-panel {
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+        }
+        .scrollable-panel * {
+            touch-action: pan-y;
+        }
+        input[type="text"] {
+            user-select: text;
+            -webkit-user-select: text;
+            touch-action: auto;
+        }
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.035); }
+        }
+        .animate-pulse-slow {
+            animation: pulseSlow 2.2s infinite ease-in-out;
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+<body>
+    <div id="game-container" class="relative w-full h-full overflow-hidden">
+        <!-- 3D WebGL Canvas -->
+        <canvas id="game-canvas"></canvas>
 
-  <!-- Top Navigation & Theme Header -->
-  <header class="border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <!-- Brand Icon -->
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">VoxFlow Studio</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">Web Speech Synthesis Reader</p>
-        </div>
-      </div>
+        <!-- IN-GAME HUD -->
+        <div id="hud" class="hidden absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-5 z-10">
+            <!-- Top Bar: Score, Coins, Boards & Utility Buttons -->
+            <div class="flex items-start justify-between w-full gap-2">
+                <!-- Left: Score, Multiplier, Coins, Boards -->
+                <div class="flex flex-col gap-2">
+                    <div class="hud-pill rounded-2xl px-4 py-2 flex items-center gap-3">
+                        <div class="bg-amber-400 text-slate-900 font-black text-xs px-2 py-0.5 rounded-lg" id="multiplier-badge">1X</div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold leading-none">Score</div>
+                            <div id="hud-score" class="arcade-font text-2xl sm:text-3xl text-white font-bold leading-tight">000000</div>
+                        </div>
+                    </div>
+                    <!-- Coins & Boards Pills -->
+                    <div class="flex items-center gap-2 self-start">
+                        <div class="hud-pill rounded-2xl px-3.5 py-1.5 flex items-center gap-2">
+                            <div class="w-5 h-5 rounded-full bg-yellow-400 border-2 border-yellow-200 flex items-center justify-center shadow-inner">
+                                <span class="text-yellow-800 font-black text-[10px]">$</span>
+                            </div>
+                            <span id="hud-coins" class="arcade-font text-lg text-yellow-300 font-bold">0</span>
+                        </div>
+                        <div class="hud-pill rounded-2xl px-3.5 py-1.5 flex items-center gap-2 border-cyan-400/40">
+                            <i class="fas fa-snowboarding text-cyan-400 text-sm"></i>
+                            <span id="hud-boards" class="arcade-font text-lg text-cyan-300 font-bold">3</span>
+                        </div>
+                    </div>
+                </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Live Status Pill -->
-        <div id="headerStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
-          <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="statusLabel">Ready</span>
-        </div>
-
-        <!-- Theme Toggle Button -->
-        <button
-          id="themeToggleBtn"
-          type="button"
-          aria-label="Toggle color theme"
-          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/70 dark:border-slate-700/70"
-        >
-          <!-- Sun icon (shown in dark mode) -->
-          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <!-- Moon icon (shown in light mode) -->
-          <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Application Container -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-
-    <!-- Unsupported Browser Banner (Hidden unless speechSynthesis is absent) -->
-    <div id="unsupportedBanner" class="hidden mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-200 flex items-start gap-3">
-      <svg class="w-5 h-5 mt-0.5 shrink-0 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-      </svg>
-      <div class="text-sm">
-        <p class="font-semibold">Web Speech API Not Supported</p>
-        <p class="mt-0.5 opacity-90">Your current browser does not support <code class="font-mono">window.speechSynthesis</code>. Please try a modern browser such as Chrome, Edge, Safari, or Firefox.</p>
-      </div>
-    </div>
-
-    <!-- Language / Voice Compatibility Alert Banner (Dynamic) -->
-    <div id="compatibilityAlert" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 flex items-start justify-between gap-3">
-      <div class="flex items-start gap-3 text-sm">
-        <svg class="w-5 h-5 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <div>
-          <p id="compatibilityTitle" class="font-semibold">Voice Compatibility Notice</p>
-          <p id="compatibilityMessage" class="mt-0.5 text-amber-800 dark:text-amber-300/90"></p>
-        </div>
-      </div>
-      <button id="dismissAlertBtn" type="button" aria-label="Dismiss notice" class="p-1 rounded-lg hover:bg-amber-200/60 dark:hover:bg-amber-800/50 text-amber-700 dark:text-amber-300 transition-colors shrink-0">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <!-- Primary Two-Column Studio Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- Left Column: Text Editor, Presets & Waveform Monitor (7 cols on lg) -->
-      <section class="lg:col-span-7 flex flex-col gap-5">
-
-        <!-- Sample Text Presets Bar -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Sample Presets
-            </span>
-            <span class="text-xs text-slate-400 dark:text-slate-500">
-              Click to load &amp; match language
-            </span>
-          </div>
-          <div id="presetsContainer" class="flex flex-wrap gap-2">
-            <!-- Preset buttons populated via JavaScript -->
-          </div>
-        </div>
-
-        <!-- Large Text Input Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
-          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-            <label for="textInput" class="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-              <span>Script &amp; Text Input</span>
-            </label>
-            <div class="flex items-center gap-2">
-              <button
-                id="pasteSampleBtn"
-                type="button"
-                class="text-xs font-medium px-2.5 py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
-              >
-                Randomize
-              </button>
-              <button
-                id="clearTextBtn"
-                type="button"
-                class="text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                Clear
-              </button>
+                <!-- Right: Sound & Pause Buttons -->
+                <div class="flex items-center gap-2 pointer-events-auto">
+                    <button id="btn-mute" class="hud-pill w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-white hover:bg-slate-800 active:scale-95 transition cursor-pointer" title="Toggle Sound">
+                        <i id="mute-icon" class="fas fa-volume-up text-lg"></i>
+                    </button>
+                    <button id="btn-pause" class="hud-pill w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-white hover:bg-slate-800 active:scale-95 transition cursor-pointer" title="Pause Game">
+                        <i class="fas fa-pause text-lg"></i>
+                    </button>
+                </div>
             </div>
-          </div>
 
-          <textarea
-            id="textInput"
-            rows="9"
-            placeholder="Type or paste text here to convert into speech (English, Khmer, Japanese, Spanish, French, and more)..."
-            class="w-full p-4 sm:p-5 bg-transparent text-base leading-relaxed text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none resize-y min-h-[210px]"
-          ></textarea>
+            <!-- Live Event Toast Banner -->
+            <div id="event-toast" class="hidden self-center hud-pill px-4 py-1.5 rounded-full border-cyan-400/60 text-cyan-200 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg">
+                Hoverboard Activated!
+            </div>
 
-          <!-- Word & Character Counter Footer -->
-          <div class="px-4 sm:px-5 py-3 bg-slate-50/80 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <div class="flex items-center gap-4">
-              <span><strong id="wordCount" class="font-semibold text-slate-700 dark:text-slate-200">0</strong> words</span>
-              <span><strong id="charCount" class="font-semibold text-slate-700 dark:text-slate-200">0</strong> characters</span>
+            <!-- Bottom Row: Active Power-ups & On-Screen Controls -->
+            <div class="flex items-end justify-between w-full gap-2">
+                <!-- Active Power-ups Indicator (Bottom Left) -->
+                <div id="powerup-hud" class="flex flex-col gap-2 self-end mb-1">
+                    <!-- Jetpack Status -->
+                    <div id="status-jetpack" class="hidden hud-pill rounded-xl px-3 py-2 flex items-center gap-2.5 border-cyan-400/50">
+                        <div class="w-7 h-7 rounded-lg bg-cyan-500 flex items-center justify-center text-white text-xs">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-extrabold text-cyan-300 uppercase">Jetpack</div>
+                            <div class="powerup-bar-bg mt-1">
+                                <div id="bar-jetpack" class="bg-cyan-400 h-full w-full transition-all duration-75"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Magnet Status -->
+                    <div id="status-magnet" class="hidden hud-pill rounded-xl px-3 py-2 flex items-center gap-2.5 border-rose-400/50">
+                        <div class="w-7 h-7 rounded-lg bg-rose-500 flex items-center justify-center text-white text-xs">
+                            <i class="fas fa-magnet"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-extrabold text-rose-300 uppercase">Coin Magnet</div>
+                            <div class="powerup-bar-bg mt-1">
+                                <div id="bar-magnet" class="bg-rose-400 h-full w-full transition-all duration-75"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 2X Multiplier Status -->
+                    <div id="status-double" class="hidden hud-pill rounded-xl px-3 py-2 flex items-center gap-2.5 border-amber-400/50">
+                        <div class="w-7 h-7 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black text-xs">
+                            2X
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-extrabold text-amber-300 uppercase">2X Multiplier</div>
+                            <div class="powerup-bar-bg mt-1">
+                                <div id="bar-double" class="bg-amber-400 h-full w-full transition-all duration-75"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Hoverboard Status -->
+                    <div id="status-board" class="hidden hud-pill rounded-xl px-3 py-2 flex items-center gap-2.5 border-emerald-400/50">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-500 flex items-center justify-center text-white text-xs">
+                            <i class="fas fa-snowboarding"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-extrabold text-emerald-300 uppercase">Hoverboard</div>
+                            <div class="powerup-bar-bg mt-1">
+                                <div id="bar-board" class="bg-emerald-400 h-full w-full transition-all duration-75"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Mobile D-Pad + Hoverboard Action Button -->
+                <div class="pointer-events-auto flex flex-col items-end gap-2 mb-1">
+                    <button id="btn-activate-board" class="hud-pill px-4 py-2.5 rounded-2xl border-2 border-cyan-400/70 flex items-center gap-2.5 text-white hover:bg-cyan-950/60 active:scale-95 transition shadow-lg cursor-pointer" title="Activate Hoverboard (H / Double-Tap)">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-fuchsia-500 flex items-center justify-center text-slate-950 shadow">
+                            <i class="fas fa-snowboarding text-base"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-[10px] font-black uppercase tracking-wider text-cyan-300 leading-none">Board [H]</div>
+                            <div id="btn-board-count" class="arcade-font text-base font-bold leading-tight">x3</div>
+                        </div>
+                    </button>
+
+                    <!-- Compact Touch Action Buttons for Mobile -->
+                    <div class="flex sm:hidden items-center gap-1.5">
+                        <button id="mob-left" class="hud-pill w-11 h-11 rounded-xl flex items-center justify-center text-white active:bg-white/20"><i class="fas fa-chevron-left"></i></button>
+                        <button id="mob-up" class="hud-pill w-11 h-11 rounded-xl flex items-center justify-center text-white active:bg-white/20"><i class="fas fa-chevron-up"></i></button>
+                        <button id="mob-down" class="hud-pill w-11 h-11 rounded-xl flex items-center justify-center text-white active:bg-white/20"><i class="fas fa-chevron-down"></i></button>
+                        <button id="mob-right" class="hud-pill w-11 h-11 rounded-xl flex items-center justify-center text-white active:bg-white/20"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
             </div>
-            <div id="detectedScriptHint" class="text-slate-400 dark:text-slate-500">
-              Script: Auto
-            </div>
-          </div>
         </div>
 
-        <!-- Visual Speaking Indicator & Waveform Card -->
-        <div id="waveformCard" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div id="speakerPulseRing" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                </svg>
-              </div>
-              <div class="min-w-0">
-                <p id="waveformTitle" class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">Idle — Ready to Speak</p>
-                <p id="waveformSubtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">Press Speak to begin live synthesis</p>
-              </div>
-            </div>
-            <span id="activeVoiceBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 max-w-[200px] truncate">
-              Default Voice
-            </span>
-          </div>
-
-          <!-- Animated Waveform Bars -->
-          <div id="waveformBars" class="h-14 px-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1 sm:gap-1.5 overflow-hidden" aria-hidden="true">
-            <!-- 36 bars injected via JavaScript for crisp animation -->
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Column: Voice Selector, Sliders & Playback Controls (5 cols on lg) -->
-      <aside class="lg:col-span-5 flex flex-col gap-5">
-
-        <!-- Voice Selection & Parameter Sliders Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-6">
-
-          <!-- Voice Selector -->
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <label for="voiceSelect" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                System Voice
-              </label>
-              <button
-                id="refreshVoicesBtn"
-                type="button"
-                title="Reload available system voices"
-                class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <span>Refresh (<span id="voiceCount">0</span>)</span>
-              </button>
+        <!-- START SCREEN OVERLAY -->
+        <div id="start-screen" class="scrollable-panel absolute inset-0 bg-slate-900/65 backdrop-blur-sm flex flex-col items-center justify-start sm:justify-center p-4 sm:p-6 z-20 text-center overflow-y-auto">
+            <!-- Top Online Status & Recent Run Ticker -->
+            <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="hud-pill rounded-full px-3.5 py-1 flex items-center gap-2 text-xs">
+                    <span id="online-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="online-status-text" class="font-bold text-slate-200">Connecting Online...</span>
+                </div>
+                <div id="live-ticker" class="hud-pill rounded-full px-3.5 py-1 text-xs text-cyan-200 font-semibold truncate max-w-xs sm:max-w-sm">
+                    <i class="fas fa-bolt text-amber-400 mr-1"></i> Global Leaderboard Live
+                </div>
             </div>
 
-            <div class="relative">
-              <select
-                id="voiceSelect"
-                class="w-full appearance-none rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/80 px-3.5 py-3 pr-10 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-colors"
-              >
-                <option value="">Loading system voices...</option>
-              </select>
-              <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
-            <p id="voiceLoadingHint" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Detecting voices installed in your browser &amp; OS...
-            </p>
-          </div>
+            <h1 class="title-text text-5xl sm:text-6xl font-black mb-2 leading-none">
+                METRO DASH <span class="text-3xl sm:text-5xl">3D</span>
+            </h1>
 
-          <hr class="border-slate-100 dark:border-slate-800" />
+            <!-- Player Profile Nickname & Rank Bar -->
+            <div class="hud-pill rounded-2xl p-3 max-w-md w-full mb-3 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 w-full sm:w-auto flex-1">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-black shrink-0">
+                        <i class="fas fa-user-astronaut"></i>
+                    </div>
+                    <div class="flex-1 text-left">
+                        <label for="player-name-input" class="block text-[10px] uppercase font-bold text-slate-400 leading-none mb-1">Runner Nickname</label>
+                        <input id="player-name-input" type="text" maxlength="16" placeholder="Enter Runner Name"
+                            class="w-full bg-slate-950/60 border border-white/20 rounded-lg px-2.5 py-1 text-sm font-bold text-white focus:outline-none focus:border-amber-400" />
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-around sm:justify-end border-t sm:border-t-0 border-white/10 pt-2 sm:pt-0">
+                    <div class="text-center">
+                        <div class="text-[10px] uppercase text-slate-400 font-bold">Global Rank</div>
+                        <div id="start-player-rank" class="arcade-font text-base text-cyan-300 font-bold">#--</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-[10px] uppercase text-slate-400 font-bold">Best</div>
+                        <div id="start-highscore" class="arcade-font text-base text-amber-400 font-bold">0</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-[10px] uppercase text-slate-400 font-bold">Bank</div>
+                        <div id="start-total-coins" class="arcade-font text-base text-yellow-300 font-bold">0</div>
+                    </div>
+                </div>
+            </div>
 
-          <!-- Rate (Speed) Slider -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="rateSlider" class="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Speaking Rate (Speed)
-              </label>
-              <span id="rateValue" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 tabular-nums">
-                1.00x
-              </span>
+            <!-- Primary Action Buttons: Play + Online Top List -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+                <button id="btn-start" class="btn-arcade animate-pulse-slow text-white arcade-font text-2xl sm:text-3xl font-bold px-10 py-3 rounded-full cursor-pointer flex items-center gap-2.5">
+                    <i class="fas fa-play text-lg"></i> PLAY
+                </button>
+                <button id="btn-open-leaderboard" class="btn-arcade btn-purple text-white arcade-font text-lg sm:text-xl font-bold px-6 py-3 rounded-full cursor-pointer flex items-center gap-2">
+                    <i class="fas fa-trophy text-amber-300"></i> TOP PLAYERS
+                </button>
             </div>
-            <input
-              id="rateSlider"
-              type="range"
-              min="0.5"
-              max="2.0"
-              step="0.05"
-              value="1.0"
-              class="studio-slider"
-            />
-            <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">
-              <span>0.5x (Slower)</span>
-              <span>1.0x (Normal)</span>
-              <span>2.0x (Faster)</span>
-            </div>
-          </div>
 
-          <!-- Pitch Slider -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="pitchSlider" class="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Voice Pitch
-              </label>
-              <span id="pitchValue" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 tabular-nums">
-                1.00
-              </span>
+            <!-- Hoverboard Shop & 4-Style Selector -->
+            <div class="hud-pill rounded-2xl p-3.5 max-w-lg w-full mb-3">
+                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/15">
+                    <div class="flex items-center gap-2 text-left">
+                        <i class="fas fa-snowboarding text-cyan-400"></i>
+                        <span class="arcade-font text-white text-base">HOVERBOARD SHOP</span>
+                        <span class="bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-extrabold px-2 py-0.5 rounded-lg">
+                            Owned: <span id="start-total-boards">3</span>
+                        </span>
+                    </div>
+                    <button id="btn-buy-board" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow">
+                        <span>+1 BOARD</span>
+                        <span class="bg-slate-950/20 px-1.5 py-0.5 rounded text-[11px]">50 $</span>
+                    </button>
+                </div>
+                <div id="board-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <!-- Populated dynamically via JS -->
+                </div>
+                <div id="shop-feedback" class="text-[11px] font-bold text-amber-300 mt-2 h-4"></div>
             </div>
-            <input
-              id="pitchSlider"
-              type="range"
-              min="0.5"
-              max="2.0"
-              step="0.05"
-              value="1.0"
-              class="studio-slider"
-            />
-            <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">
-              <span>0.5 (Deep)</span>
-              <span>1.0 (Natural)</span>
-              <span>2.0 (High)</span>
-            </div>
-          </div>
 
-          <!-- Volume Slider -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="volumeSlider" class="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Volume
-              </label>
-              <span id="volumeValue" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 tabular-nums">
-                100%
-              </span>
+            <!-- Controls Guide Card -->
+            <div class="hud-pill rounded-2xl px-4 py-2.5 max-w-lg w-full grid grid-cols-2 gap-2 text-left text-xs text-slate-200">
+                <div class="flex items-center gap-2">
+                    <span class="bg-white/20 px-1.5 py-0.5 rounded font-bold text-white"><i class="fas fa-arrows-alt"></i></span>
+                    <span><b>WASD / Swipe</b> Run & Jump</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-cyan-500/30 border border-cyan-400/50 px-1.5 py-0.5 rounded font-bold text-cyan-300">2x Tap / H</span>
+                    <span><b>Hoverboard</b> Shield</span>
+                </div>
             </div>
-            <input
-              id="volumeSlider"
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value="1"
-              class="studio-slider"
-            />
-            <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">
-              <span>Mute (0%)</span>
-              <span>50%</span>
-              <span>Max (100%)</span>
-            </div>
-          </div>
-
-          <div class="flex justify-end">
-            <button
-              id="resetSlidersBtn"
-              type="button"
-              class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
-            >
-              Reset rate, pitch &amp; volume to default
-            </button>
-          </div>
         </div>
 
-        <!-- Playback Controls Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 bor
+        <!-- ONLINE TOP PLAYERS LEADERBOARD MODAL -->
+        <div id="leaderboard-modal" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 z-40">
+            <div class="hud-pill rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden border-2 border-purple-400/40">
+                <!-- Modal Header -->
+                <div class="p-4 sm:p-5 bg-gradient-to-r from-indigo
